@@ -1,0 +1,34 @@
+name: Preprocessing
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "telco_raw/**"
+      - "preprocessing/*.py"
+      - ".github/workflows/preprocessing.yml"
+
+permissions:
+  contents: write
+
+jobs:
+  preprocess:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12.7"
+      - run: pip install pandas==3.1.2 scikit-learn==1.10.0
+      - run: python preprocessing/automate_Mario-Cristian-Simatupang.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: telco_preprocessing
+          path: preprocessing/telco_preprocessing
+      - name: Simpan hasil ke repository
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add preprocessing/telco_preprocessing
+          git diff --cached --quiet || (git commit -m "Update data preprocessing" && git push)
